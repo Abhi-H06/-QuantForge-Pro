@@ -1,0 +1,13 @@
+.env
+*.db
+*.db-*
+.venv
+__pycache__
+.git
+.pytest_cache
+
+.env.*
+private/
+exports/
+quantforge_private_session.json
+quantforge_*_private_*

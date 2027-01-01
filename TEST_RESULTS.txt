@@ -1,0 +1,39 @@
+test_api (test_advanced.AdvancedTests.test_api) ... ok
+test_demo_accounting_and_kill (test_advanced.AdvancedTests.test_demo_accounting_and_kill) ... ok
+test_live_parser_warmup_and_no_lookahead (test_advanced.AdvancedTests.test_live_parser_warmup_and_no_lookahead) ... ok
+test_live_stale_duplicate_and_market_gate (test_advanced.AdvancedTests.test_live_stale_duplicate_and_market_gate) ... ok
+test_ml_and_portfolio (test_advanced.AdvancedTests.test_ml_and_portfolio) ... ok
+test_rsi_short_slow_period (test_advanced.AdvancedTests.test_rsi_short_slow_period) ... ok
+test_sentiment (test_advanced.AdvancedTests.test_sentiment) ... ok
+test_six_strategies (test_advanced.AdvancedTests.test_six_strategies) ... ok
+test_small_capital_reports_rejection (test_advanced.AdvancedTests.test_small_capital_reports_rejection) ... ok
+test_csv_import (test_api.APITests.test_csv_import) ... ok
+test_heldout_and_validation (test_api.APITests.test_heldout_and_validation) ... ok
+test_no_real_orders (test_api.APITests.test_no_real_orders) ... ok
+test_provider_mock (test_api.APITests.test_provider_mock) ... ok
+test_replay_and_persistence (test_api.APITests.test_replay_and_persistence) ... ok
+test_websocket (test_api.APITests.test_websocket) ... ok
+test_accounting (test_engine.EngineTests.test_accounting) ... ok
+test_causal_indicators (test_engine.EngineTests.test_causal_indicators) ... ok
+test_csv (test_engine.EngineTests.test_csv) ... ok
+test_four_strategies (test_engine.EngineTests.test_four_strategies) ... ok
+test_kill_switch (test_engine.EngineTests.test_kill_switch) ... ok
+test_next_open_no_lookahead (test_engine.EngineTests.test_next_open_no_lookahead) ... ok
+test_validation (test_engine.EngineTests.test_validation) ... ok
+test_archive_reports (test_final.FinalTests.test_archive_reports) ... ok
+test_diagnostics_does_not_leak_token (test_final.FinalTests.test_diagnostics_does_not_leak_token) ... ok
+test_restart_does_not_resume (test_final.FinalTests.test_restart_does_not_resume) ... ok
+test_workspace_available (test_final.FinalTests.test_workspace_available) ... ok
+test_import_research_pipeline (test_release.ReleaseTests.test_import_research_pipeline) ... ok
+test_unified_workspace (test_release.ReleaseTests.test_unified_workspace) ... ok
+test_verification_isolated (test_release.ReleaseTests.test_verification_isolated) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 5.739s
+
+OK
+
+Nine isolated synthetic acceptance checks: PASS (9/9).
+Both JavaScript files: syntax check PASS.
+Local HTTP server reachable; headless browser navigation blocked by administrator policy.
+Private Upstox REST and WebSocket, Windows scripts and Docker not verified in this environment.
