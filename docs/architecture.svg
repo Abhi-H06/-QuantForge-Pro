@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080">
+<title>QuantForge Pro V3.2 — System Architecture</title><desc>Three private data paths: live LTPC feed to simulated orders; historical daily data to quantitative research; provider catalogue, quotes and news to scanner and sentiment. FastAPI exposes local browser workflows. No broker order submission.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#8396AA"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1080" rx="0" fill="#0B1018" stroke="none" stroke-width="1"/>
+<rect x="44" y="35" width="66" height="66" rx="15" fill="#E94A63" stroke="none" stroke-width="1"/>
+<text x="77" y="77" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">QF</text>
+<text x="130" y="56" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" fill="#FF7186" text-anchor="start" letter-spacing="2">QUANTFORGE PRO</text>
+<text x="130" y="93" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="700" fill="#F4F7FC" text-anchor="start" letter-spacing="0">System architecture</text>
+<rect x="1245" y="41" width="311" height="48" rx="24" fill="#16271F" stroke="#35684F" stroke-width="1"/>
+<text x="1400" y="71" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#82E3B1" text-anchor="middle" letter-spacing="0.4">V3.2  /  PAPER TRADING ONLY</text>
+<text x="44" y="129" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#90A2B8" text-anchor="start" letter-spacing="1.5">01   EXTERNAL DATA SOURCES</text>
+<rect x="64" y="148" width="464" height="104" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="64" y="159" width="4" height="82" rx="2" fill="#4CC9AA" stroke="none" stroke-width="1"/>
+<text x="84" y="173" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#4CC9AA" text-anchor="start" letter-spacing="1.3">UPSTOX MARKET DATA V3</text>
+<text x="84" y="202" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Market WebSocket</text>
+<text x="84" y="227" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">LTPC prices + exchange timestamps</text>
+<rect x="568" y="148" width="464" height="104" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="568" y="159" width="4" height="82" rx="2" fill="#79A9F5" stroke="none" stroke-width="1"/>
+<text x="588" y="173" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#79A9F5" text-anchor="start" letter-spacing="1.3">UPSTOX REST V3</text>
+<text x="588" y="202" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Historical daily candles</text>
+<text x="588" y="227" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Completed OHLCV data</text>
+<rect x="1072" y="148" width="464" height="104" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="1072" y="159" width="4" height="82" rx="2" fill="#E7B96A" stroke="none" stroke-width="1"/>
+<text x="1092" y="173" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#E7B96A" text-anchor="start" letter-spacing="1.3">UPSTOX REST + INSTRUMENT MASTER</text>
+<text x="1092" y="202" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Market services</text>
+<text x="1092" y="227" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">NSE/BSE catalogue, quotes and news</text>
+<rect x="44" y="278" width="1512" height="702" rx="20" fill="#101722" stroke="#39485A" stroke-width="1.5"/>
+<text x="324" y="306" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#90A2B8" text-anchor="start" letter-spacing="1.5">02   LOCAL PYTHON / FASTAPI APPLICATION</text>
+<path d="M296.0 252 V330" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<path d="M800.0 252 V330" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<path d="M1304.0 252 V330" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<rect x="64" y="330" width="464" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="64" y="341" width="4" height="90" rx="2" fill="#4CC9AA" stroke="none" stroke-width="1"/>
+<text x="84" y="355" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#4CC9AA" text-anchor="start" letter-spacing="1.3">LIVE DATA ADAPTER</text>
+<text x="84" y="384" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">V3 secure feed</text>
+<text x="84" y="409" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">One-time authorization + TLS</text>
+<text x="84" y="430" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Binary LTPC subscription / Protobuf</text>
+<rect x="568" y="330" width="464" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="568" y="341" width="4" height="90" rx="2" fill="#79A9F5" stroke="none" stroke-width="1"/>
+<text x="588" y="355" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#79A9F5" text-anchor="start" letter-spacing="1.3">HISTORICAL DATA PIPELINE</text>
+<text x="588" y="384" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Validate &amp; tag datasets</text>
+<text x="588" y="409" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">OHLCV, unique dates, source checks</text>
+<text x="588" y="430" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">105–5,000 daily records per dataset</text>
+<rect x="1072" y="330" width="464" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="1072" y="341" width="4" height="90" rx="2" fill="#E7B96A" stroke="none" stroke-width="1"/>
+<text x="1092" y="355" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#E7B96A" text-anchor="start" letter-spacing="1.3">PROVIDER ADAPTER</text>
+<text x="1092" y="384" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Fetch &amp; normalize</text>
+<text x="1092" y="409" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Instrument cache and selected quotes</text>
+<text x="1092" y="430" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">News retrieval and safe error handling</text>
+<path d="M296.0 442 V478" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<path d="M800.0 442 V478" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<rect x="64" y="478" width="464" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="64" y="489" width="4" height="90" rx="2" fill="#4CC9AA" stroke="none" stroke-width="1"/>
+<text x="84" y="503" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#4CC9AA" text-anchor="start" letter-spacing="1.3">STREAM ENGINE</text>
+<text x="84" y="532" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Fresh ticks &amp; minute bars</text>
+<text x="84" y="557" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Exchange-open and timestamp checks</text>
+<text x="84" y="578" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Warmup; no synthetic fallback</text>
+<rect x="568" y="478" width="464" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="568" y="489" width="4" height="90" rx="2" fill="#79A9F5" stroke="none" stroke-width="1"/>
+<text x="588" y="503" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#79A9F5" text-anchor="start" letter-spacing="1.3">LOCAL STORAGE</text>
+<text x="588" y="532" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">SQLite historical datasets</text>
+<text x="588" y="557" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Private provider history and local CSV</text>
+<text x="588" y="578" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Synthetic fixtures explicitly separated</text>
+<path d="M1304.0 442 V458 H1183.0" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1183.0 458 V478" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<path d="M1304.0 458 H1425.0" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1425.0 458 V478" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<rect x="1072" y="478" width="222" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="1072" y="489" width="4" height="90" rx="2" fill="#E7B96A" stroke="none" stroke-width="1"/>
+<text x="1086" y="502" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#E7B96A" text-anchor="start" letter-spacing="0.4">MARKET SCANNER</text>
+<text x="1086" y="530" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Stock search</text>
+<text x="1086" y="553" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">NSE / BSE catalogue</text>
+<text x="1086" y="573" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Watchlist + REST quotes</text>
+<rect x="1314" y="478" width="222" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="1314" y="489" width="4" height="90" rx="2" fill="#E7B96A" stroke="none" stroke-width="1"/>
+<text x="1328" y="502" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#E7B96A" text-anchor="start" letter-spacing="0.4">NEWS INTELLIGENCE</text>
+<text x="1328" y="530" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">News &amp; sentiment</text>
+<text x="1328" y="553" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Provider headlines</text>
+<text x="1328" y="573" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Lexical score + links</text>
+<path d="M296.0 590 V626" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<path d="M800.0 590 V626" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<rect x="64" y="626" width="464" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="64" y="637" width="4" height="90" rx="2" fill="#4CC9AA" stroke="none" stroke-width="1"/>
+<text x="84" y="651" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#4CC9AA" text-anchor="start" letter-spacing="1.3">PAPER EXECUTION</text>
+<text x="84" y="680" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Strategy + risk + virtual fills</text>
+<text x="84" y="705" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Whole-share sizing, fees, slippage</text>
+<text x="84" y="726" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Stop / target / drawdown kill switch</text>
+<rect x="568" y="626" width="464" height="112" rx="12" fill="#151D29" stroke="#344255" stroke-width="1.5"/>
+<rect x="568" y="637" width="4" height="90" rx="2" fill="#79A9F5" stroke="none" stroke-width="1"/>
+<text x="588" y="651" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#79A9F5" text-anchor="start" letter-spacing="1.3">RESEARCH ENGINE</text>
+<text x="588" y="680" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#F3F6FB" text-anchor="start" letter-spacing="0">Strategies, ML &amp; portfolio</text>
+<text x="588" y="705" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Six rule-based backtests; classifier</text>
+<text x="588" y="726" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#AEBED1" text-anchor="start" letter-spacing="0">Correlation, VaR and stress testing</text>
+<path d="M1183.0 590 V708" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1425.0 590 V708" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1183.0 708 H1425.0" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1304.0 708 V775" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<path d="M296.0 738 V775" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<path d="M800.0 738 V775" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<rect x="64" y="775" width="1472" height="76" rx="12" fill="#192535" stroke="#51667E" stroke-width="1.5"/>
+<text x="84" y="805" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#F2F6FC" text-anchor="start" letter-spacing="0">FastAPI service layer</text>
+<text x="84" y="831" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#BCCADC" text-anchor="start" letter-spacing="0">REST research / control endpoints  •  Session checkpoints in SQLite  •  CSV / JSON reports  •  Health diagnostics</text>
+<path d="M800 851 V880" stroke="#8396AA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<rect x="64" y="880" width="1472" height="76" rx="12" fill="#251C29" stroke="#814353" stroke-width="1.5"/>
+<text x="84" y="910" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#F8F0F3" text-anchor="start" letter-spacing="0">QuantForge browser terminal</text>
+<text x="84" y="936" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#E3C4CD" text-anchor="start" letter-spacing="0">Live execution  •  Scanner  •  Strategy lab  •  ML  •  Portfolio risk  •  News  •  Reports  •  Data manager</text>
+<rect x="44" y="998" width="1512" height="50" rx="12" fill="#12231F" stroke="#2F5144" stroke-width="1"/>
+<text x="64" y="1030" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" fill="#95DDB9" text-anchor="start" letter-spacing="0.3">PRIVATE LOCALHOST  •  READ-ONLY PROVIDER ACCESS  •  NO REAL ORDERS</text>
+<text x="1536" y="1030" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" fill="#B1BFCB" text-anchor="end" letter-spacing="0">Live provider streaming: validation pending</text>
+</svg>
