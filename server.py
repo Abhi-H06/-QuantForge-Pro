@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 import requests
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Query
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from backend.engine import Config, synthetic, indicators, initial, advance, metrics, run, validate_rows, parse_csv
@@ -13,6 +13,7 @@ from backend.market import upstox_quotes, MarketError
 from backend.stream import StreamController
 from backend.research import strategy_scan, intelligence, portfolio, sentiment
 from backend.verification import verify_demo
+from backend.provider import checked_keys, configured_keys, search_catalogue, news, authorize_socket, KEY
 from fastapi import Request
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 STREAM=StreamController()
@@ -123,9 +124,13 @@ async def lifespan(app):
         try:await task
         except asyncio.CancelledError:pass
 
-app=FastAPI(title='QuantForge Pro',version='3.1.0',lifespan=lifespan)
+app=FastAPI(title='QuantForge Pro',version='3.2.0',lifespan=lifespan)
 @app.get('/')
-def home():return FileResponse(ROOT/'static'/'index.html')
+def home():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse('/advanced')
+@app.get('/demo')
+def demo_page():return FileResponse(ROOT/'static'/'index.html')
 @app.get('/app.js')
 def js():return FileResponse(ROOT/'static'/'app.js',media_type='text/javascript')
 @app.get('/style.css')
@@ -155,7 +160,7 @@ def history(body:History):
     if not token:raise HTTPException(400,'Configure UPSTOX_ACCESS_TOKEN in .env and restart.')
     today=datetime.now(timezone(timedelta(hours=5,minutes=30))).date()
     if body.end>=today or body.start>=body.end or (body.end-body.start).days>3650:raise HTTPException(400,'Choose completed dates before today, at most 10 years.')
-    if not body.instrument_key.startswith('NSE_EQ|'):raise HTTPException(400,'Use a single NSE_EQ instrument key.')
+    if not KEY.fullmatch(body.instrument_key):raise HTTPException(400,'Use a valid NSE_EQ or BSE_EQ instrument key.')
     url=f'https://api.upstox.com/v3/historical-candle/{quote(body.instrument_key,safe="")}/days/1/{body.end}/{body.start}'
     try:
         res=requests.get(url,headers={'Authorization':f'Bearer {token}','Accept':'application/json'},timeout=20,allow_redirects=False)
@@ -250,12 +255,13 @@ def advanced_page():return FileResponse(ROOT/'static'/'advanced.html')
 def advanced_js():return FileResponse(ROOT/'static'/'advanced.js',media_type='text/javascript')
 class StreamSettings(Settings):
     mode:str='demo';fast:int=5;slow:int=15
+    instruments:list[str]|None=Field(default=None,max_length=10)
 @app.post('/api/stream/start')
 def stream_start(body:StreamSettings):
     try:
-        d=body.model_dump();mode=d.pop('mode')
+        d=body.model_dump();mode=d.pop('mode'); keys=d.pop('instruments')
         if mode not in ('demo','live'):raise ValueError('Choose demo or live')
-        result=STREAM.start(mode,Config(**d));checkpoint_safely(True);return result
+        result=STREAM.start(mode,Config(**d),keys);checkpoint_safely(True);return result
     except ValueError as e:raise HTTPException(400,str(e)) from None
 @app.get('/api/stream')
 def stream_status():return STREAM.snapshot()
@@ -267,26 +273,34 @@ def stream_kill():
     result=STREAM.kill();checkpoint_safely(True);return result
 class ResearchRequest(Settings):
     dataset:str='SIM-ALPHA'
+    provider_only:bool=False
 @app.post('/api/research/strategies')
 def research_strategies(body:ResearchRequest):
     try:
-        d=body.model_dump();rows,label,source=fetch_dataset(d.pop('dataset'));return dict(label=label,source=source,**strategy_scan(rows,Config(**d)))
+        d=body.model_dump();strict=d.pop('provider_only');rows,label,source=fetch_dataset(d.pop('dataset'))
+        if strict and source!='UPSTOX DAILY':raise ValueError('Actual-data mode requires imported Upstox daily history.')
+        return dict(label=label,source=source,**strategy_scan(rows,Config(**d)))
     except ValueError as e:raise HTTPException(400,str(e)) from None
 @app.post('/api/research/ml')
 def research_ml(body:ResearchRequest):
     try:
-        rows,label,source=fetch_dataset(body.dataset);return dict(label=label,source=source,**intelligence(rows))
+        rows,label,source=fetch_dataset(body.dataset)
+        if body.provider_only and source!='UPSTOX DAILY':raise ValueError('Actual-data mode requires imported Upstox daily history.')
+        return dict(label=label,source=source,**intelligence(rows))
     except ValueError as e:raise HTTPException(400,str(e)) from None
     except ImportError:raise HTTPException(503,'Install scikit-learn from requirements.txt') from None
 class PortfolioRequest(BaseModel):
     datasets:list[str]=Field(min_length=2,max_length=10)
+    provider_only:bool=False
 @app.post('/api/research/portfolio')
 def research_portfolio(body:PortfolioRequest):
     try:
         if len(set(body.datasets))!=len(body.datasets):raise ValueError('Choose unique datasets')
         series={};sources=[]
         for key in body.datasets:
-            rows,label,source=fetch_dataset(key);series[f'{label} [{key}]']=rows;sources.append(source)
+            rows,label,source=fetch_dataset(key)
+            if body.provider_only and source!='UPSTOX DAILY':raise ValueError('Actual-data mode requires imported Upstox daily history.')
+            series[f'{label} [{key}]']=rows;sources.append(source)
         return dict(sources=sources,**portfolio(series))
     except ValueError as e:raise HTTPException(400,str(e)) from None
 class Headline(BaseModel):
@@ -309,8 +323,8 @@ def diagnostics():
         database='error';count=None
     return dict(version=app.version,server='ready',database=database,archive_count=count,
                 token_configured=bool(os.getenv('UPSTOX_ACCESS_TOKEN','').strip()),
-                instrument_count=len(keys),valid_instrument_configuration=bool(1<=len(keys)<=10 and all(re.fullmatch(r'NSE_EQ\|[A-Z0-9]{12}',k) for k in keys)),
-                live_sdk_installed=importlib.util.find_spec('upstox_client') is not None,
+                instrument_count=len(keys),valid_instrument_configuration=bool(1<=len(keys)<=10 and all(KEY.fullmatch(k) for k in keys)),
+                live_sdk_installed=True,transport='Direct V3 authorization + TLS WebSocket + Protobuf',feed_detail=current.get('detail','Idle'),frames=current.get('frames',0),last_frame_at=current.get('last_frame_at'),
                 feed=current.get('connection','IDLE'),mode=current['mode'],market=current.get('market','UNKNOWN'),
                 fresh_symbols=sum(bool(x['fresh']) for x in current['items']) if current['active'] else 0,
                 real_orders_enabled=False,server_time=datetime.now(timezone.utc).isoformat())
@@ -352,6 +366,37 @@ def archive_csv(session_id:str):
 def archive_json(session_id:str):
     d=get_archive(session_id);d['archive_only']=True
     return Response(json.dumps(d,indent=2,allow_nan=False),media_type='application/json',headers={'Content-Disposition':f'attachment; filename="quantforge_{session_id[:8]}_private_report.json"'})
+
+
+# Genuine provider-only workflows. No synthetic fallback.
+@app.get('/api/catalogue')
+def stock_catalogue(q:str=Query('',max_length=100),exchange:str=Query('ALL',pattern='^(ALL|NSE|BSE)$'),page:int=Query(1,ge=1,le=10000),refresh:bool=False):
+    try:return search_catalogue(q,exchange,page,40,refresh)
+    except MarketError as e:raise HTTPException(503,str(e)) from None
+@app.get('/api/instruments/configured')
+def instruments_configured():
+    return dict(keys=[k for k in configured_keys() if KEY.fullmatch(k)][:10])
+class InstrumentSelection(BaseModel):
+    instruments:list[str]=Field(min_length=1,max_length=10)
+@app.post('/api/market/quotes')
+def selected_quotes(body:InstrumentSelection):
+    try:return upstox_quotes(checked_keys(body.instruments))
+    except ValueError as e:raise HTTPException(400,str(e)) from None
+    except MarketError as e:raise HTTPException(503,str(e)) from None
+class StockNews(BaseModel):
+    instruments:list[str]=Field(min_length=1,max_length=30)
+    page:int=Field(default=1,ge=1,le=100)
+@app.post('/api/market/news')
+def stock_news(body:StockNews):
+    try:return news(body.instruments,body.page)
+    except ValueError as e:raise HTTPException(400,str(e)) from None
+    except MarketError as e:raise HTTPException(503,str(e)) from None
+@app.post('/api/market/probe-feed')
+def probe_feed():
+    try:
+        authorize_socket()
+        return dict(status='AUTHORIZED',detail='One-time WebSocket authorization succeeded. Start a live session to verify handshake and incoming frames; authorization alone does not verify streaming.')
+    except MarketError as e:raise HTTPException(503,str(e)) from None
 
 if __name__=='__main__':
     import uvicorn

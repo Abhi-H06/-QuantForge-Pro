@@ -23,12 +23,12 @@ class APITests(unittest.TestCase):
         r=self.client.post('/api/import/csv',json={'name':'sample','csv_text':o.getvalue()});self.assertEqual(r.status_code,200);self.assertEqual(self.client.post('/api/backtest',json={'dataset':r.json()['id']}).status_code,200)
     def test_websocket(self):
         with self.client.websocket_connect('/ws/paper') as ws:self.assertEqual(ws.receive_json()['source'],'SYNTHETIC REPLAY')
-    @patch.dict(os.environ,{'UPSTOX_ACCESS_TOKEN':'mock','UPSTOX_INSTRUMENT_KEYS':'NSE_EQ|TEST'})
+    @patch.dict(os.environ,{'UPSTOX_ACCESS_TOKEN':'mock','UPSTOX_INSTRUMENT_KEYS':'NSE_EQ|INE848E01016'})
     @patch('requests.get')
     def test_provider_mock(self,get):
-        r=Mock(status_code=200);r.json.return_value={'status':'success','data':{'NSE_EQ:TEST':{'last_price':100}}};get.return_value=r
+        r=Mock(status_code=200);r.json.return_value={'status':'success','data':{'NSE_EQ:NHPC':{'last_price':100}}};get.return_value=r
         self.assertEqual(self.client.get('/api/quotes').json()['quotes'][0]['last_price'],100)
         r.json.return_value={'status':'success','data':{'candles':[[x['time'],x['open'],x['high'],x['low'],x['close'],x['volume'],0] for x in synthetic()]}}
-        d=self.client.post('/api/import/upstox',json={'instrument_key':'NSE_EQ|TEST','start':'2024-01-01','end':'2025-12-31'});self.assertEqual(d.status_code,200);self.assertEqual(d.json()['count'],520)
+        d=self.client.post('/api/import/upstox',json={'instrument_key':'NSE_EQ|INE848E01016','start':'2024-01-01','end':'2025-12-31'});self.assertEqual(d.status_code,200);self.assertEqual(d.json()['count'],520)
     def test_no_real_orders(self):
         self.assertFalse(self.client.get('/api/health').json()['real_orders_enabled']);self.assertEqual(self.client.post('/api/orders',json={}).status_code,404)

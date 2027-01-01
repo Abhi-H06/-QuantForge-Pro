@@ -1,108 +1,90 @@
-# QuantForge Pro V3.1 — local quantitative research terminal
+# QuantForge Pro V3.2 — actual-data research terminal
 
-A complete standalone release based on V3, with a unified data workspace, independent ML dataset selection and a non-destructive offline acceptance check. No real-money trading or broker order routes. Not a proven profitable strategy, production trading system or financial advice.
+A local, private algorithmic-trading research and virtual execution platform for Indian equities. **Paper trading only. No broker order endpoints.** No evidence of profitability is implied by the software tests.
 
-## Windows quick start
+## What changed from V3.1
 
-1. Stop the old server with Ctrl+C. Keep the old project as a backup. Extract this ZIP and open the inner `QuantForge_Pro` folder (the one containing `server.py`).
-2. Double-click `setup.cmd`, then `start.cmd`, or run these commands from the VS Code PowerShell terminal:
+- Default workspace is the real-data terminal (`/advanced`). `/demo` is the separate original synthetic research workspace. No silent switch from provider data to generated prices.
+- Browse the official Upstox NSE and BSE beginning-of-day equity-segment instrument masters. Search symbol, company, ISIN, or key; filter exchange; paginate; add up to 10 instruments to a local browser watchlist. The master includes other equity-segment securities; not every listing is an ordinary company share. Refresh cached instrument records at least daily; a stale cache is labelled explicitly.
+- Direct Upstox V3 transport: authorize through REST, establish a TLS-verified WebSocket with the returned single-use URL, send a binary LTPC subscription, decode documented protobuf fields, and retry transient failures. Displays stage, frame count, last frame time, exchange last trade time, market segment status and error hints. Does not use the old SDK streamer.
+- Selected-stock V3 REST price snapshots and historical daily candle imports. Quote retrieval time is not exchange trade time. Historical data is stored privately in SQLite. Actual-only strategy, ML and portfolio analysis rejects synthetic and local CSV datasets server-side when requested.
+- Upstox `/v2/news` retrieves articles for selected instruments from the last seven days, with headings, summaries, publication times, links, pagination and optional two-minute refresh. Sentiment is the existing explainable word-score applied to actual headlines and summaries; not FinBERT or a proven news trading signal.
+- Preserves six strategies, chronological backtesting, machine learning baseline, portfolio risk, session archives, simulated fills, kill switch, exports and isolated demo verification.
+
+## Windows installation (Python 3.12)
+
+1. Stop previous QuantForge servers (`Ctrl+C`). Extract this full ZIP into a separate folder, open the inner `QuantForge_Pro` folder in VS Code.
+2. In the VS Code PowerShell terminal:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install -r requirements-live.txt
-.\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8003
 ```
 
-3. Open http://127.0.0.1:8003/advanced. First select System health → Run demo verification. Expect 9 / 9 synthetic checks. It does not modify your active session, private datasets or broker account. The original research dashboard remains at http://127.0.0.1:8003/.
-4. Live execution: select Synthetic accelerated feed, SMA, 100000 virtual capital, fast 5, slow 15, allocation 25%, risk 1%, stop 3%, target 7%, drawdown 10%. Click Start new session. Wait for 16 closed simulated minute bars (about 34 seconds in demo) before expecting eligible signals. Trades depend on signals and risk limits; the entry column reports sizing rejections. Stop feed freezes positions; Halt exits on fresh eligible ticks only, and cannot execute after the feed is stopped.
-5. Test the Strategy research, ML intelligence, Portfolio risk and News analysis views. Stop the session and open Session reports; inspect the saved session and download CSV or JSON locally.
+The previous optional SDK is no longer necessary. The main requirements now contain `protobuf` and `websockets`. Do not install an unrelated SDK just to connect the feed.
 
-## Migrating your private data
-
-Stop both servers before copying files. If desired, copy the existing `quantforge.db` from the previous project into the new inner folder before first launch. The schema adds a new archive table; original datasets and daily replay are preserved. V2 advanced sessions were in-memory and cannot be reconstructed from the database. Do not copy the old `.venv` or any exposed/revoked API token. The ZIP contains no token or private database.
-
-## Private Upstox connection
-
-Demo requires no account or token. For authorized private market data, create `.env` from `.env.example` (setup.cmd does this if missing):
-
-```powershell
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-notepad .env
-```
-
-In the editor, not PowerShell, set:
+3. Optional: after both old and new servers are stopped, copy your existing `quantforge.db` from V3.1 into the new project directory to keep datasets and reports. Back it up first. Never add it to Git.
+4. Run `notepad .env` in the project folder. Inside Notepad, add the following, replacing the placeholder privately with a **valid replacement** read-only Analytics Token. Rotate any token you previously exposed. Do not paste a token into the terminal or chat.
 
 ```dotenv
-UPSTOX_ACCESS_TOKEN=YOUR_NEW_PRIVATE_TOKEN
+UPSTOX_ACCESS_TOKEN=YOUR_PRIVATE_REPLACEMENT_TOKEN
 UPSTOX_INSTRUMENT_KEYS=NSE_EQ|INE848E01016
 ```
 
-Replace the placeholder privately. Revoke and replace any token previously shared. You can configure up to 10 verified NSE equity instrument keys separated by commas. Do not paste tokens into chat, console commands, screenshots or GitHub. Restart after changing the file. In System health click Refresh diagnostics and Test private Upstox REST. REST success is not WebSocket success. In Market scanner, Fetch configured quotes retrieves snapshots whose last-trade timestamps may be unknown. In Data Manager (sidebar), import authorized historical candles for private analysis. The default date range is approximately two years ending yesterday in India. Successful imports automatically select the new dataset in Strategy research and ML. You can also import an authorized daily CSV. Choose your desired datasets in each workspace. Select Private Upstox WebSocket in Live execution during a normal open market session; actual live connectivity, freshness and warmup must be verified locally. No synthetic fallback when live fails. SDK installation alone does not prove connection.
+The second variable is an optional initial watchlist seed. Choose additional stocks on the website. Save and close Notepad.
 
-Official references:
-- https://upstox.com/developer/api-documentation/analytics-token/
-- https://upstox.com/developer/api-documentation/streamer-function/
-- https://upstox.com/developer/api-documentation/v3/get-market-data-feed/
-- https://upstox.com/developer/api-documentation/ltp-v3/
-- https://upstox.com/developer/api-documentation/api-usage-policy/
+5. Start the application:
 
-## Workspaces
-
-| View | Function |
-|---|---|
-| Live execution | Multi-asset paper engine, observed minute candles, active settings, risk sizing, fee/slippage accounting, freshness gates, kill switch |
-| Market scanner | Filter active feed signals by strategy output and instrument; read-only configured Upstox quote snapshots |
-| Strategy research | Six rules (SMA, EMA, RSI, breakout, MACD, Bollinger), held-out comparison and fixed-parameter chronological windows |
-| ML intelligence | Logistic regression next-day direction baseline, chronological test, majority baseline and confusion matrix; descriptive regime/volatility/anomaly diagnostics |
-| Portfolio risk | Equal-weight portfolio correlation, historical VaR, volatility, drawdown and illustrative stress shocks |
-| News analysis | Manual headline lexicon sentiment, not a live news API or an order signal |
-| Session reports | SQLite checkpoints, recent fill CSV, JSON snapshots and archived equity curve |
-| System health | Local API, database, SDK presence, token presence, key format, feed/market status, fresh-symbol count and explicit REST probe |
-| Data manager | Unified Upstox history and local daily CSV imports, dataset provenance and counts |
-| Original dashboard | V1 daily synthetic replay, detailed individual backtest, risk view and daily CSV/Upstox historical imports |
-
-## Architecture and storage
-
-```
-Synthetic ticks / Upstox private WebSocket -> observed minute bars
-  -> signal engine -> paper ledger / shared risk limits -> dashboard
-                                      | -> SQLite session archive
-CSV / authorized Upstox daily candles -> validation -> SQLite -> research / ML
-Upstox REST quotes -> separate read-only snapshot monitor
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8003
 ```
 
-Python, FastAPI, SQLite, scikit-learn, native JavaScript and Canvas. No Node frontend build required. One local server process only. The archive keeps up to 100 sessions, each with up to 2,000 recent fills, 500 equity points and recent candles. It checkpoints around every 10 seconds while active and on start, stop, kill and graceful shutdown. A sudden crash may lose the latest checkpoint interval; archived state is never automatically resumed, and open positions are marked rather than force-liquidated. Export reports privately. Original single-asset daily replay still persists and restarts paused.
+Visit <http://127.0.0.1:8003/advanced>. `setup.cmd` and `start.cmd` are equivalent convenience scripts. Keep the terminal running. If port 8003 is busy, stop the old instance or use `--port 8004` and change the browser URL.
 
-## Research assumptions and limitations
+## Actual-data workflow
 
-- Long-only, whole-share paper orders, no leverage, derivatives, broker order routing or real capital. The simulator uses estimated fees and adverse slippage, not real execution, liquidity or all taxes. Stop and drawdown limits do not guarantee loss bounds. Live marks can be stale; tick-derived bars are observed samples, not full exchange OHLC or volume. Gaps reset warmup. Real trading needs separate compliance, operational and security review; it is not enabled here.
-- Backtests use completed bars and next-open fills. Pick parameters on development data only, not repeatedly on the holdout. Chronological windows use fixed parameters, not parameter-optimized walk-forward research. No VWAP without reliable volume. No verified predictive strategy; ML accuracy is not trading profit. Corporate action adjustment is not guaranteed. Portfolio calculations are hypothetical and exclude rebalancing costs. News scoring does not understand context or negation reliably.
-- Use only licensed or authorized data. Do not expose this local app or your private market data publicly. Use synthetic data for portfolio demos. Never publish `.env`, database files, private CSVs, or session exports. No production authentication, security audit, or cloud deployment verification. The existing Docker recipe is for local demo/historical use only, without live SDK.
+1. **Market scanner**: wait for the official catalogue to download, search `NHPC`, `RELIANCE`, `INFY`, or any listed instrument. Add stocks (up to 10), then click Fetch selected quotes. A REST snapshot may be stale outside market hours.
+2. **System health**: Test private Upstox REST, then Test V3 authorization. Authorization does not verify the socket itself. The URL and token remain server-side.
+3. **Live execution**: select Private Upstox WebSocket (default), choose an SMA strategy and virtual capital, and start a new session. Look for `CONNECTED`, received frames, the appropriate segment's `NORMAL_OPEN`, and current exchange trade timestamps. Stop the session before changing the subscribed watchlist. No synthetic fallback on error.
+4. **Data manager**: use a search result's History button, choose completed dates before today, import at least 105 daily candles (two years is a useful example). Under Research data mode choose Actual Upstox history only (default). Select an imported dataset in Strategy research or ML intelligence. Portfolio risk requires 2–10 datasets with overlapping dates. Local CSV provenance is unverified; choose that mode explicitly. Demo data is a separate choice.
+5. **News analysis**: use selected stocks and Fetch stock news. Enable auto-refresh while viewing the page if desired. Empty results remain empty, and failed requests display errors rather than invented news.
+6. **Session reports**: export saved private virtual sessions as CSV or JSON. Stop feed ends collection, not an automatic liquidation. Kill switch blocks entries and simulates liquidation only on the next eligible fresh ticks.
 
-## Verification
+## WebSocket troubleshooting
+
+| State | Meaning / action |
+| --- | --- |
+| AUTHORIZING | Requesting one-time URL from Upstox. |
+| CONNECTING | Authorization succeeded, socket handshake in progress. |
+| CONNECTED, zero frames | Socket open but no decoded provider payload yet. Check again; connection alone is not proof of live prices. |
+| CONNECTED, NORMAL_CLOSE, stale tick | Market closed / last available snapshot, not live trading. No fresh fills. |
+| HTTP 401 | Replace invalid/expired/revoked token; restart. |
+| HTTP 403 | Check account activation and token permission. |
+| HTTP 429 | Rate limit; stop other sessions and retry later. |
+| RECONNECTING | Bounded exponential backoff; new authorization for each attempt. |
+| FEED ERROR | See the exact safe diagnostic on the live page; stop and restart after correcting the issue. |
+
+Only fresh trade timestamps, a normal exchange session, and adequate closed observed minute bars permit simulated execution. Tick-derived bars are not exchange-certified OHLCV; no official volume is reconstructed from LTPC. Normal cash-market execution is conservatively gated to weekdays and the regular 09:15–15:30 IST session; exchange-reported status is also required. This intentionally excludes special sessions and auctions. Different securities can trade infrequently; no guarantee of a continuous tick stream. Warmup restarts after disconnects/gaps. Limit 10 concurrent selected instruments in this app; catalogue browse is not limited to ten. Whole-share sizing and modelled fees/slippage are simplified; real securities may have lot-size or settlement restrictions. No orders are submitted.
+
+## Test results and limitations
+
+Run:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-29 automated backend tests passed in the build environment (Python 3.13), including CSV-to-research integration and isolated acceptance tests. The nine synthetic checks passed with 10 virtual fills over 80 simulated minutes before the halt test. Both frontend JS files passed syntax validation. A local HTTP server started and responded; browser navigation was blocked by administrator policy. Live Upstox account/SDK, Windows launchers, Docker/CI and full browser testing still require local verification. The attempted headless browser navigation was blocked by the environment administrator policy. The GitHub Actions workflow is provided but has not run on GitHub.
+41 backend tests passed in the development environment. These include a real loopback WebSocket with binary provider-format fixture frames (not an external Upstox session), catalogue caching and search, selected quotes, real-news response parsing, actual-mode provenance checks, error handling, risk controls, and prior regression tests. JavaScript syntax and DOM identifier consistency were checked. The isolated nine-check demo acceptance test is included. Live external Upstox calls could not be verified: the development environment could not reach the public catalogue and browser localhost navigation was blocked by policy. The Windows environment and actual news, catalogue, and market-hours WebSocket must be verified locally using your account. No claims of live profitability, all-stock simultaneous streaming, production readiness, or successful real-world fills.
 
-For a local Docker demo, if Docker is already installed:
+## Security and publication
 
-```powershell
-docker build -t quantforge-pro .
-docker run --rm -p 127.0.0.1:8003:8000 -v quantforge-data:/data quantforge-pro
-```
+Localhost only; do not deploy private market data or expose mutable APIs on the public internet. Use only authorized data. Keep `.env`, `private/`, databases, private datasets, downloaded news, reports, and `.venv/` out of GitHub. The synthetic CSV and demo are intentional public-safe fixtures. For GitHub, update the clean source repository, not your runtime data folder. Review `git status`, `git diff --cached --stat`, and Git history before pushing. Rotate exposed credentials. Docker and CI files are included for development; cloud production and security audits are out of scope.
 
-Open /advanced in your browser. Keep the port bound to localhost.
+## Official provider references
 
-## Final acceptance on your Windows laptop
-
-- Run the 29-test command above from the project directory.
-- Start the server and run System health → Run demo verification; expect 9/9.
-- In Data manager, import `examples/synthetic_daily.csv` to exercise the import path. Then run Strategy research and ML intelligence with the imported dataset.
-- Start a synthetic session with Rs 100,000 virtual capital; after sufficient candles, check simulated fills and stop the feed. Open Session reports and download a private report.
-- For private actual data, test REST and import historical candles with your replacement token. Run live WebSocket tests on an open trading day; wait for fresh ticks and the necessary closed bars.
-- Do not claim live trading works until the feed has fresh ticks and simulated fills are observed. Never interpret test success as trading accuracy.
-- For GitHub, start with this clean source ZIP and exclude every private dataset, token and local report.
+- [Analytics Token](https://upstox.com/developer/api-documentation/analytics-token/)
+- [Instrument catalogue](https://upstox.com/developer/api-documentation/instruments/)
+- [V3 WebSocket authorization](https://upstox.com/developer/api-documentation/get-market-data-feed-authorize-v3/)
+- [V3 feed format](https://upstox.com/developer/api-documentation/v3/get-market-data-feed/)
+- [V3 historical candles](https://upstox.com/developer/api-documentation/v3/get-historical-candle-data/)
+- [News API](https://upstox.com/developer/api-documentation/get-news/)

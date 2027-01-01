@@ -45,7 +45,7 @@ class AdvancedTests(unittest.TestCase):
         b.message({'type':'market_info','marketInfo':{'segmentStatus':{'NSE_EQ':'NORMAL_OPEN'}}},ts)
         self.assertFalse(b.ingest(key,100,ts,ts+31));self.assertIsNone(b.items[key]['bar']);self.assertFalse(b.ingest(key,100,ts,ts))
         self.assertTrue(b.ingest(key,101,ts+60,ts+60));self.assertFalse(b.ingest(key,102,ts+60,ts+60));
-        b.market='CLOSED';self.assertFalse(b.ingest(key,103,ts+120,ts+120));b.disconnect();self.assertEqual(len(b.items[key]['bars']),0)
+        b.message({'type':'market_info','marketInfo':{'segmentStatus':{'NSE_EQ':'NORMAL_CLOSE'}}},ts+120);self.assertFalse(b.ingest(key,103,ts+120,ts+120));b.disconnect();self.assertEqual(len(b.items[key]['bars']),0)
     def test_live_parser_warmup_and_no_lookahead(self):
         key='NSE_EQ|INE848E01016';b=StreamBook('live',[key],Config(fast=2,slow=3));ts=datetime(2026,12,30,10,0,tzinfo=timezone(timedelta(hours=5,minutes=30))).timestamp();b.connection='CONNECTED';b.market='NORMAL_OPEN'
         for i in range(4):

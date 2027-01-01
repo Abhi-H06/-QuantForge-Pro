@@ -22,7 +22,7 @@ class ReleaseTests(unittest.TestCase):
         html=self.client.get('/advanced').text
         for marker in ('id="data"','id="mlData"','id="verifyDemo"','id="importHistory"','id="importLocal"'):
             self.assertIn(marker,html)
-        self.assertEqual(self.client.get('/api/diagnostics').json()['version'],'3.1.0')
+        self.assertEqual(self.client.get('/api/diagnostics').json()['version'],'3.2.0')
     def test_import_research_pipeline(self):
         sample=(Path(server.ROOT)/'examples'/'synthetic_daily.csv').read_text()
         d=self.client.post('/api/import/csv',json={'name':'Acceptance synthetic CSV','csv_text':sample}).json()

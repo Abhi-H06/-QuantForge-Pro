@@ -25,9 +25,9 @@ def demo_quotes():
         rows.append({'symbol': name, 'last_price': price})
     return {'source': 'DEMO', 'retrieved_at': now(), 'quotes': rows}
 
-def upstox_quotes():
+def upstox_quotes(keys=None):
     token = os.getenv('UPSTOX_ACCESS_TOKEN', '').strip()
-    keys = os.getenv('UPSTOX_INSTRUMENT_KEYS', '').strip()
+    keys = ','.join(keys) if keys is not None else os.getenv('UPSTOX_INSTRUMENT_KEYS', '').strip()
     if not token or not keys:
         raise MarketError('Set UPSTOX_ACCESS_TOKEN and UPSTOX_INSTRUMENT_KEYS in .env.')
     try:
@@ -44,7 +44,7 @@ def upstox_quotes():
         payload = response.json()
         if payload.get('status') != 'success':
             raise ValueError
-        rows = [{'symbol': str(name), 'last_price': float(quote['last_price'])} for name, quote in payload['data'].items()]
+        rows = [{'symbol': str(name), 'instrument_key': quote.get('instrument_token'), 'last_price': float(quote['last_price']), 'previous_close': quote.get('cp'), 'volume': quote.get('volume')} for name, quote in payload['data'].items()]
         if not rows or any(not math.isfinite(r['last_price']) or r['last_price'] < 0 for r in rows):
             raise ValueError
     except (ValueError, KeyError, TypeError, AttributeError, OverflowError):

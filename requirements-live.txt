@@ -1,1 +1,1 @@
-upstox-python-sdk
+# V3 direct WebSocket transport uses websockets and protobuf from requirements.txt.

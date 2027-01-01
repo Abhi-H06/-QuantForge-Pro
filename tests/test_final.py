@@ -29,7 +29,7 @@ class FinalTests(unittest.TestCase):
         self.assertEqual(self.c.get('/api/archive/'+sid).status_code,200)
     def test_diagnostics_does_not_leak_token(self):
         with patch.dict(os.environ,{'UPSTOX_ACCESS_TOKEN':'private-test-token','UPSTOX_INSTRUMENT_KEYS':'NSE_EQ|INE848E01016'}):
-            r=self.c.get('/api/diagnostics');d=r.json();self.assertEqual(d['version'],'3.1.0');self.assertTrue(d['token_configured']);self.assertTrue(d['valid_instrument_configuration']);self.assertNotIn('private-test-token',r.text);self.assertFalse(d['real_orders_enabled'])
+            r=self.c.get('/api/diagnostics');d=r.json();self.assertEqual(d['version'],'3.2.0');self.assertTrue(d['token_configured']);self.assertTrue(d['valid_instrument_configuration']);self.assertNotIn('private-test-token',r.text);self.assertFalse(d['real_orders_enabled'])
         self.assertEqual(self.c.get('/api/archive/not-an-id').status_code,404)
     def test_workspace_available(self):
         page=self.c.get('/advanced').text

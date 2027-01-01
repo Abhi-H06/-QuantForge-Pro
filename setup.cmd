@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo QuantForge Pro V3.1 - setup (Python 3.12)
+echo QuantForge Pro V3.2 - setup (Python 3.12)
 if not exist server.py goto fail
 if not exist .venv\Scripts\python.exe (
   py -3.12 -m venv .venv

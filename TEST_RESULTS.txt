@@ -1,3 +1,17 @@
+test_authorization_does_not_leak_url (test_actual_data.ActualDataTests.test_authorization_does_not_leak_url) ... ok
+test_authorization_error_state (test_actual_data.ActualDataTests.test_authorization_error_state) ... ok
+test_bse_and_nse_gating_binary (test_actual_data.ActualDataTests.test_bse_and_nse_gating_binary) ... ok
+test_catalogue_failure_no_fake (test_actual_data.ActualDataTests.test_catalogue_failure_no_fake) ... ok
+test_catalogue_search_and_cache (test_actual_data.ActualDataTests.test_catalogue_search_and_cache) ... ok
+test_loopback_binary_transport (test_actual_data.ActualDataTests.test_loopback_binary_transport) ... /opt/pyvenv/lib/python3.13/site-packages/websockets/exceptions.py:125: DeprecationWarning: ConnectionClosed.code is deprecated; use Protocol.close_code or ConnectionClosed.rcvd.code
+  warnings.warn(  # deprecated in 13.1 - 2024-09-21
+ok
+test_master_filters_out_derivatives (test_actual_data.ActualDataTests.test_master_filters_out_derivatives) ... ok
+test_news_dedup_and_invalid_link (test_actual_data.ActualDataTests.test_news_dedup_and_invalid_link) ... ok
+test_selected_quotes_no_demo (test_actual_data.ActualDataTests.test_selected_quotes_no_demo) ... ok
+test_stock_news_provider_and_empty (test_actual_data.ActualDataTests.test_stock_news_provider_and_empty) ... ok
+test_strict_research_rejects_demo (test_actual_data.ActualDataTests.test_strict_research_rejects_demo) ... ok
+test_workspace_defaults (test_actual_data.ActualDataTests.test_workspace_defaults) ... ok
 test_api (test_advanced.AdvancedTests.test_api) ... ok
 test_demo_accounting_and_kill (test_advanced.AdvancedTests.test_demo_accounting_and_kill) ... ok
 test_live_parser_warmup_and_no_lookahead (test_advanced.AdvancedTests.test_live_parser_warmup_and_no_lookahead) ... ok
@@ -29,11 +43,11 @@ test_unified_workspace (test_release.ReleaseTests.test_unified_workspace) ... ok
 test_verification_isolated (test_release.ReleaseTests.test_verification_isolated) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 5.739s
+Ran 41 tests in 7.306s
 
 OK
 
-Nine isolated synthetic acceptance checks: PASS (9/9).
-Both JavaScript files: syntax check PASS.
-Local HTTP server reachable; headless browser navigation blocked by administrator policy.
-Private Upstox REST and WebSocket, Windows scripts and Docker not verified in this environment.
+Additional checks: JavaScript syntax passed; DOM IDs present and unique.
+Loopback binary WebSocket exercised by automated tests.
+External Upstox catalogue probe: network connection unavailable in development environment.
+Browser navigation to localhost blocked by administrator policy. Genuine provider and Windows verification remain pending.
